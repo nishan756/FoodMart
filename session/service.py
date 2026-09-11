@@ -1,4 +1,4 @@
-from .repository import UserRepo , User
+from .repository import UserRepo , User , PasswordResetTokenRepo
 from django.db.models import Q
 from core.exceptions import ObjectAlreadyExists
 from django.core.exceptions import ValidationError
@@ -31,3 +31,32 @@ class UserService:
         user.set_password(new_password)
         user.save()
         return 
+
+    def reset_password(self , user , new_password):
+
+        validate_password(new_password)
+        
+        user.set_password(new_password)
+
+        user.save(update_fields = ["password"]) 
+
+        return
+
+    @staticmethod
+    def check_user_is_exists(email):
+        return UserRepo.check_user_is_exists(email)
+
+class PasswordResetTokenService:
+
+
+    @staticmethod
+    def create_password_reset_token(user):
+        return PasswordResetTokenRepo.create_password_reset_token(user)
+
+    @staticmethod
+    def validate_token(uuid , token):
+        return PasswordResetTokenRepo.validate_token(uuid , token)
+
+    @staticmethod
+    def invalidate_token(token):
+        return PasswordResetTokenRepo.invalidate_token(token)
