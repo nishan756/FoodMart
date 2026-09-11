@@ -1,6 +1,6 @@
 from django.db import models
 from django.contrib.auth import get_user_model 
-from django.core.exceptions import ValidationError
+from site_setting.models import District , Thana
 import uuid
 from product.models import Product
 from django.core.validators import MinValueValidator
@@ -80,7 +80,9 @@ class Order(models.Model):
     # Shipping 
     shipping_address = models.CharField(max_length = 200)
 
-    city = models.CharField(max_length = 100)
+    district = models.ForeignKey(District , on_delete = models.SET_NULL , blank = True , null = True)
+
+    thana = models.ForeignKey(Thana , on_delete = models.SET_NULL , blank = True , null = True)
 
     postal_code = models.CharField(max_length = 20)
 
