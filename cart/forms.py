@@ -4,21 +4,6 @@ from .models import Order
 from site_setting.service import DistrictService
 
 class OrderForm(forms.ModelForm):
-
-    district = forms.CharField(widget = forms.Select(
-        attrs = {
-            "type":'select',
-            "class":"form-select",
-            "id":'district',
-            "onchange":"loadThanas()",
-            "required":True
-        },
-        choices = [("" , "Select District"),
-            *[(district.id , district.name) 
-            for district in DistrictService.get_districts().all()]
-        ]
-    ))
-
     thana = forms.CharField(
         
         widget = forms.Select(
@@ -43,7 +28,7 @@ class OrderForm(forms.ModelForm):
             
     class Meta:
         model = Order
-        exclude = ["user" , "total_price" , "status" , "created_at" , "shipped_at" , "shipping_charge"]
+        exclude = ["user" , "total_price" , "status" , "created_at" , "shipped_at" , "shipping_charge" , "thana"]
 
 class OrderFilterForm(forms.Form):
     date_from = forms.DateField(
