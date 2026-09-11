@@ -4,11 +4,12 @@ from django.views.decorators.http import require_POST , require_GET
 from django.core.exceptions import ObjectDoesNotExist
 from django.contrib import messages
 from product.exceptions import OutOfStock
-from .forms import OrderForm , OrderFilterForm
+from .forms import OrderForm
 from .service import CartItemService , OrderService
 from payment.service import PaymentService
-from django.urls import reverse
+from .models import Order
 from site_setting.service import ShippingChargeService
+import urllib
 
 
 @login_required(login_url = "login")
@@ -102,11 +103,11 @@ def confirm_order(request):
 
             shipping_address = form.cleaned_data.get("shipping_address")
 
-            city = form.cleaned_data.get("city")
-
             postal_code = form.cleaned_data.get("postal_code")
 
             payment_type = form.cleaned_data.get("payment_type")
+
+            district = form.cleaned_data.get("district")
 
             thana = form.cleaned_data.get("thana")
 
@@ -114,7 +115,7 @@ def confirm_order(request):
 
             items = CartItemService().get_user_cart_items(request.cart)
 
-            order_dict = OrderService().confirm_order(items , request.user , shipping_address , city , postal_code , phone_number , full_name , email , payment_type , shipping_charge)
+            order_dict = OrderService().confirm_order(items , request.user , shipping_address , district , thana , postal_code , phone_number , full_name , email , payment_type , shipping_charge)
 
             cancelled_items = order_dict.pop("cancelled_items")
 
@@ -136,18 +137,20 @@ def confirm_order(request):
 @login_required(login_url = "login")
 @require_GET
 def my_orders(request):
-    form = OrderFilterForm(data = request.GET)
+    query_param = request.GET.dict()
 
-    query_param = {}
-
-    if form.is_valid():
-        query_param = form.cleaned_data
-
-    page = request.GET.get("page" , 1)
+    page = query_param.pop("page" , 1)
 
     orders = OrderService().get_user_orders(request.user , page , **query_param)
 
-    return render(request , "my-orders.html" , {"orders":orders , "form":form})
+    full_url = request.build_absolute_uri()
+
+    context = {
+        "orders":orders,
+        "status" : Order.OrderStatus.choices,
+        "full_url" : full_url,
+    }
+    return render(request , "my-orders.html" , context)
 
 @require_GET
 def order_detail(request , id):
