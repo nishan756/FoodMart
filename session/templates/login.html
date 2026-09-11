@@ -37,7 +37,7 @@ User Login
                   <input class="form-check-input" type="checkbox" id="rememberMe" name="rememberMe">
                   <label class="form-check-label text-muted" for="rememberMe">Remember me</label>
                 </div>
-                <a href="#" class="text-decoration-none" style="color: #764ba2;">Forgot password?</a>
+                <a href="{% url 'reset-password-request' %}" class="text-decoration-none" style="color: #764ba2;">Forgot password?</a>
               </div>
 
               <button type="button" id='signInBtn' onclick="userLogin()" class="btn btn-primary btn-login w-100 text-white mb-3">
