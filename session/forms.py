@@ -1,6 +1,6 @@
 from django import forms 
 from django.contrib.auth import get_user_model
-from django.contrib.auth.forms import UserCreationForm , PasswordChangeForm
+from django.contrib.auth.forms import UserCreationForm , PasswordChangeForm 
 
 User = get_user_model()
 
@@ -61,3 +61,22 @@ class CustomPasswordChangeForm(PasswordChangeForm):
                 }
             )
             field.label_suffix = " "
+
+class PasswordResetForm(forms.Form):
+    new_password1 = forms.CharField(widget = forms.PasswordInput(
+        attrs = {
+            "type":"password",
+            "class":"form-control form-control-lg",
+            "placeholder":"New Password",
+            "id":"new_password1",
+        }
+    ))
+
+    new_password2 = forms.CharField(widget = forms.PasswordInput(
+        attrs = {
+            "type":"password",
+            "class":"form-control form-control-lg",
+            "placeholder":"Confirm Password",
+            "id":"new_password2"
+        }
+    ))
