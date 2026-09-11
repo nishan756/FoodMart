@@ -6,17 +6,18 @@ from werkzeug.routing import ValidationError
 from django.utils.http import url_has_allowed_host_and_scheme
 
 # ==========Forms============
-from .forms import LoginForm , SignupForm , CustomPasswordChangeForm
+from .forms import LoginForm , SignupForm , CustomPasswordChangeForm , PasswordResetForm
 
 # =========Backend============
 from .backends import CustomBackend
 
 # ========Service=============
-from .service import UserService
+from .service import UserService , PasswordResetTokenService
 from core.services.email import EmailService
 
 # =======Exceptions===========
 from core.exceptions import ObjectAlreadyExists
+from django.core.exceptions import ObjectDoesNotExist
 
 from django.http import JsonResponse
 
@@ -83,8 +84,7 @@ def user_login(request):
             user = CustomBackend().authenticate(request , username = username , password = password)
             if user:
                 login(request , user)
-                messages.success(request , "Login Successfull")
-                return JsonResponse({"success":True , "redirect_url":redirect_url, "tags":"success"})
+                return JsonResponse({"message" : "Login Successfull" , "success":True , "redirect_url":redirect_url, "tags":"success"})
             
             return JsonResponse({"message":"Invalid Credentials" , "success":False , "tags":"info"})
         return JsonResponse({"message":"Invalid form data" , "tags":"warning"})
@@ -157,3 +157,135 @@ def change_password(request):
         return JsonResponse({"success": False, "message": "Invalid form data"})
     return render(request , "change-password.html" , {"form":form})
 
+def reset_password_request(request):
+    if request.user.is_authenticated:
+        return redirect("change-password") 
+
+    if request.method == "POST":
+        email = json.loads(request.body).get("email")
+
+        try:
+            user = UserService.check_user_is_exists(email)
+
+            if user is None:
+                return JsonResponse({"message":"Email not found" , "tags":"warning" , "success":False})
+
+            token = PasswordResetTokenService.create_password_reset_token(user)
+
+            kwargs = {
+                "subject":"Reset your password",
+
+                "template_name":"email/reset-password.html",
+
+                "email_to":[email],
+
+                "context":{
+                    "user":user,
+                    "url":f"localhost:8000/session/reset-password/{token.id}/{token.token}/"
+                }
+            }
+
+            email_thread = threading.Thread(
+                target = EmailService.send_email , 
+                kwargs = kwargs,
+            )
+
+            email_thread.start()
+            return JsonResponse({"message":"We sent a secure link to reset your password." , "success":True , "tags":"success"})
+
+        except Exception as e:
+            return JsonResponse({"message":"Something went wrong" , "success":False})
+
+    return render(request , "reset-password-request.html")
+
+def reset_password(request, uuid, token):
+
+    if request.user.is_authenticated:
+        return redirect("change-password")
+
+    form = PasswordResetForm()
+
+    if request.method == "POST":
+        try:
+            data = json.loads(request.body)
+
+            new_password1 = data.pop("new_password1")
+            new_password2 = data.pop("new_password2")
+
+            form = PasswordResetForm(data={"new_password1":new_password1 , "new_password2":new_password2})
+
+            if not form.is_valid():
+                print(form.errors)
+                return JsonResponse({
+                    "success": False,
+                    "tags": "warning",
+                    "message": "Invalid form data"
+                })
+
+            if new_password1 != new_password2:
+                return JsonResponse({
+                    "success": False,
+                    "tags": "warning",
+                    "message": "Passwords didn't match"
+                })
+
+            token = PasswordResetTokenService.validate_token(uuid , token)
+
+            UserService().reset_password(
+                token.user,
+                new_password1
+            )
+
+            PasswordResetTokenService.invalidate_token(token)
+
+            return JsonResponse({
+                "success": True,
+                "tags": "success",
+                "message": "Successfully reset your password"
+            })
+
+        except TimeoutError as e:
+            return JsonResponse({
+                "success": False,
+                "tags": "warning",
+                "message": str(e)
+            })
+
+        except ObjectDoesNotExist as e:
+            return JsonResponse({
+                "success": False,
+                "tags": "warning",
+                "message": str(e)
+            })
+
+        except ValidationError as e:
+            return JsonResponse({
+                "success": False,
+                "tags": "warning",
+                "message": str(e)
+            })
+
+        except json.JSONDecodeError:
+            return JsonResponse({
+                "success": False,
+                "tags": "danger",
+                "message": "Invalid request data"
+            })
+
+        except Exception as e:
+
+            return JsonResponse({
+                "success": False,
+                "tags": "danger",
+                "message": "Something went wrong. Please try again."
+            })
+
+    return render(
+        request,
+        "reset-password.html",
+        {
+            "form": form,
+            "uuid": uuid,
+            "token": token
+        }
+    )
