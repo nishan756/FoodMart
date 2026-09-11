@@ -1,7 +1,9 @@
 from django.db import models
 from django.contrib.auth.models import BaseUserManager , AbstractBaseUser , PermissionsMixin
 import uuid
-
+from django.contrib.auth import get_user_model
+import secrets
+from datetime import timedelta , datetime
 
 class CustomUserManager(BaseUserManager):
 
@@ -90,3 +92,38 @@ class CustomUser(AbstractBaseUser , PermissionsMixin):
         ordering = ["user_type" , "-created_at"]
         verbose_name = "User"
 
+class PasswordResetToken(models.Model):
+
+    id = models.UUIDField(
+        primary_key=True,
+        default=uuid.uuid4,
+        editable=False
+    )
+
+    user = models.ForeignKey(
+        get_user_model(),
+        on_delete=models.CASCADE,
+        related_name="password_reset_tokens"
+    )
+
+    token = models.CharField(
+        max_length=256,
+        unique=True,
+        default=secrets.token_urlsafe
+    )
+
+    created_at = models.DateTimeField(
+        auto_now_add=True
+    )
+
+    def get_expiry_time():
+        return datetime.now() + timedelta(minutes = 20)
+
+    expires_at = models.DateTimeField(default = get_expiry_time)
+
+    is_active = models.BooleanField(
+        default=True
+    )
+
+    class Meta:
+        ordering = ["-created_at"]
