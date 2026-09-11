@@ -1,11 +1,10 @@
 from django.utils.timezone import now
 from .repository import CartItemRepo , CartRepo , OrderRepo
 from uuid import UUID
-from .models import Cart
+from .models import Cart , Order
 from product.service import ProductService
 from product.exceptions import OutOfStock
 from django.core.paginator import Paginator
-import urllib
 
 
 class CartService:
@@ -61,6 +60,17 @@ class OrderService:
     repo = OrderRepo()
     def get_user_orders(self , user , page , **query_param):
 
+        supported_query_param = {"date_from" , "date_to" , "status"}
+
+        supported_status = {status for status , _ in Order.OrderStatus.choices}
+
+        query_param = {key:value for key , value in query_param.items() if key in supported_query_param}
+
+        status = query_param.get("status" , None)
+
+        if status:
+            query_param["status"] = status if status in supported_status else None
+
         orders = self.repo.get_user_orders(user , **query_param)
 
         paginator = Paginator(orders , 10)
@@ -73,5 +83,5 @@ class OrderService:
         return self.repo.get_order(id)
 
     
-    def confirm_order(self , items , user , shipping_address , city , postal_code , phone_number , full_name , email , payment_type , shipping_charge ):
-        return self.repo.confirm_order(items , user , shipping_address , city , postal_code , phone_number , full_name  , email , payment_type , shipping_charge)
+    def confirm_order(self , items , user , shipping_address , district , thana , postal_code , phone_number , full_name , email , payment_type , shipping_charge ):
+        return self.repo.confirm_order(items , user , shipping_address , district , thana  , postal_code , phone_number , full_name  , email , payment_type , shipping_charge)

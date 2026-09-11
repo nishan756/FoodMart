@@ -94,6 +94,8 @@ class OrderRepo:
 
         date_to = query_param.get("date_to" , None)
 
+        status = query_param.pop("status" , None)
+
         orders = Order.objects.filter(user = user)
 
         if date_from and date_to:
@@ -102,6 +104,9 @@ class OrderRepo:
             orders = orders.filter(created_at__date__gte = date_from)
         elif date_to:
             orders = orders.filter(created_at__date__lte = date_to)
+
+        if status:
+            orders = orders.filter(status = status)
 
         orders = orders.annotate(total_item = Count("order_items"))
 
@@ -115,8 +120,8 @@ class OrderRepo:
         
 
     @transaction.atomic()
-    def confirm_order(self , items , user , shipping_address , city , postal_code , phone_number , full_name , email , payment_type , shipping_charge):
-        order = Order(user = user , full_name = full_name , email = email , phone_number = phone_number , shipping_address = shipping_address , city = city , postal_code = postal_code , payment_type = payment_type)
+    def confirm_order(self , items , user , shipping_address , district , thana  , postal_code , phone_number , full_name , email , payment_type , shipping_charge):
+        order = Order(user = user , full_name = full_name , email = email , phone_number = phone_number , shipping_address = shipping_address , postal_code = postal_code , payment_type = payment_type , district_id = int(district) , thana_id = int(thana))
 
         canceled_item = []
 
