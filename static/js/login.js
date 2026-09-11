@@ -39,8 +39,37 @@ async function userLogin() {
 
         if (data.success === true) {
             window.location.href = data.redirect_url;
+            message.innerHTML = `
+            <div class="alert alert-${data.tags} alert-dismissible fade show"
+                 role="alert"
+                 style="margin-top:15px;">
+
+                ${data.message}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+            </div>
+            `;
+            setTimeout(()=>{window.location.href = redirect_url;} , 1500)
             return;
         }
+
+        message.innerHTML = 
+        `<div class="alert alert-warning alert-dismissible fade show"
+                 role="alert"
+                 style="margin-top:15px;">
+
+                ${data.message}
+
+                <button type="button"
+                        class="btn-close"
+                        data-bs-dismiss="alert">
+                </button>
+
+        </div>`;
 
         signInBtn.disabled = false;
 
@@ -48,8 +77,6 @@ async function userLogin() {
 
 
     } catch (error) {
-
-        console.error(error);
 
         message.innerHTML = `
             <div class="alert alert-danger alert-dismissible fade show"
@@ -66,9 +93,12 @@ async function userLogin() {
             </div>
         `;
 
+    }
+
+    finally{
+
         signInBtn.disabled = false;
 
-        signInBtn.innerHTML = "Signing In"
-
+        signInBtn.innerHTML = "Sign In"
     }
 }
