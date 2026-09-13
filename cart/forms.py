@@ -22,7 +22,7 @@ class OrderForm(forms.ModelForm):
     
         for name , field in self.fields.items():
     
-            field.widget.attrs.update({"class":"form-control" , "placeholder":name.replace("_" , " ").title()})
+            field.widget.attrs.update({"class":"form-control" , "placeholder":name.replace("_" , " ").title() , "id":name , "onclick":"loadThanas()" if name == "district" else None})
     
             field.label_suffix = ""
             
