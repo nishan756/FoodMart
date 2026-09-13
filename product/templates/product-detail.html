@@ -69,15 +69,10 @@
 
         <!-- Rating Overview -->
         <div class="mb-3 d-flex align-items-center gap-2">
-          <div class="text-warning">
+          <div class="text-primary">
             <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-fill"></i>
-            <i class="bi bi-star-half"></i>
           </div>
-          <span class="fw-bold fs-6">{{product.avg_review}}</span>
-          <span class="text-muted fs-6">({{product.total_review}})</span>
+          <span class="fw-bold fs-6">{{product.avg_review | default:'0.0'}} (Avarage)</span>
         </div>
 
         <!-- Price and Stock -->
