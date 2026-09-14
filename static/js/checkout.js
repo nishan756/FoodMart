@@ -22,7 +22,6 @@ async function loadThanas(){
         });
 
     } catch (error) {
-        console.error(error);
         thanaSelect.innerHTML = '<option value="">Failed to load</option>';
     }
 }
@@ -38,14 +37,17 @@ async function loadShippingCharge(){
             const response = await fetch(`/site-setting/shipping-charge/?thana_id=${thanaId}`);
             const data = await response.json();
 
-            if(data.success){
+            if(data.success == true){
                 shippingCharge.innerHTML = data.charge;
                 grandTotal.innerHTML = Number(data.charge)+Number(subTotal)
+            }
+            else{
+                confirmOrderBtn.disabled = true;
             }
             
         }
         catch(error){
-            
+            confirmOrderBtn.disabled = true;
         }
     }
 
