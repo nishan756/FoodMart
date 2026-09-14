@@ -107,7 +107,7 @@ def confirm_order(request):
 
             payment_type = form.cleaned_data.get("payment_type")
 
-            district = form.cleaned_data.get("district")
+            district = form.cleaned_data.get("district").id
 
             thana = form.cleaned_data.get("thana")
 
@@ -129,8 +129,11 @@ def confirm_order(request):
         else:
             messages.error(request , form.errors)
 
+    except ObjectDoesNotExist as e:
+        messages.warning(request , "Order not found")
+
     except Exception as e:
-        messages.error(request , "Something went wrong")
+        messages.warning(request , "Something went wrong")
 
     return redirect("my-orders")
 
