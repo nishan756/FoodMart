@@ -488,6 +488,9 @@ h1,h2,h3,h4,h5,h6 {
   margin: 20px 0;
   transition: box-shadow 0.3s ease-out, transform 0.3s ease-out;
 }
+.category-item{
+  max-height: 350px;
+}
 .category-carousel .category-item:hover {
   transform: translate3d(0,-10px,0);
   box-shadow: 0px 21px 44px rgba(0, 0, 0, 0.08);
@@ -502,23 +505,53 @@ h1,h2,h3,h4,h5,h6 {
   margin-top: 20px;
 }
 
-/* brand carousel */
+/* Brand Carousel */
+
 .brand-carousel .brand-item {
-  background: #FFFFFF;
-  border: 1px solid #FBFBFB;
-  box-shadow: 0px 5px 22px rgba(0, 0, 0, 0.04);
-  border-radius: 16px;
-  padding: 16px;
+    height: 105px;
+
+    background: #ffffff;
+
+    border: 1px solid #eeeeee;
+
+    border-radius: 8px;
+
+    padding: 15px;
+
+    transition:
+        border-color 0.25s ease,
+        box-shadow 0.25s ease,
+        transform 0.25s ease;
 }
+
+
+/* Brand Logo */
+
 .brand-carousel .brand-item img {
-  width: 100%;
-  border-radius: 12px;
+    width: 130px;
+    height: 60px;
+
+    object-fit: contain;
+
+    display: block;
+
+    transition: transform 0.25s ease;
 }
-.brand-carousel .brand-item .brand-details {
-  margin-left: 15px;
+
+
+/* Hover */
+
+.brand-carousel .brand-item:hover {
+    border-color: #dddddd;
+
+    box-shadow: 0 5px 18px rgba(0, 0, 0, 0.07);
+
+    transform: translateY(-2px);
 }
-.brand-carousel .brand-item .brand-title {
-  margin: 0;
+
+
+.brand-carousel .brand-item:hover img {
+    transform: scale(1.04);
 }
 
 /* product tabs */
