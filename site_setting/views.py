@@ -25,4 +25,7 @@ def get_shipping_charge(request):
 
     shipping_charge = ShippingChargeService.get_shipping_charge(thana_id)
 
+    if not shipping_charge:
+        return JsonResponse({"success":False , "message":"OOPS! Shipping Charge Not Found"})
+
     return JsonResponse(data = {"success":True , "charge":shipping_charge.charge if shipping_charge else "None"})
