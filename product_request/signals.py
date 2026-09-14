@@ -1,8 +1,7 @@
 from django.dispatch import receiver
 from django.db.models.signals import post_save
 from .models import ProductRequest
-from core.services.email import EmailService
-from threading import Thread
+from core.tasks import send_email_task
 
 @receiver(signal = post_save , sender = ProductRequest)
 def send_email(sender , instance , created , **kwargs):
@@ -24,10 +23,14 @@ def send_email(sender , instance , created , **kwargs):
         "subject":subject,
         "template_name":template_name,
         "context":{
-            "user":instance.user,
+            "full_name":instance.user.get_full_name,
+
             "product_url":f"localhost:8000/product/detail/{instance.product.id}/",
-            "request":instance
+
+            "product_title":instance.product.title,
+
+            'qty':instance.qty
         }
     }
 
-    Thread(target = EmailService.send_email , kwargs = kwargs).start()
+    send_email_task.delay(**kwargs)

@@ -2,8 +2,7 @@ from django.dispatch import receiver
 from django.db.models.signals import post_save
 from cart.models import Order
 from payment.models import Payment
-from core.services.email import EmailService
-from threading import Thread
+from core.tasks import send_email_task
 
 @receiver(signal = post_save , sender = Order)
 def create_initial_payment(sender , instance , created , **kwargs):
@@ -16,18 +15,19 @@ def send_mail(sender , instance , created , **kwargs):
     kwargs = {
         "email_to":[instance.order.user.email],
         "context":{
-            "user":instance.order.user,
-            "payment":instance
+            "transaction_id":instance.transaction_id,
+
+            "full_name":instance.order.full_name,
+
+            "total_price":instance.amount,
+
+            "order_id":instance.order.get_order_id,
 
         }
     }
 
     if not created and instance.status == "success":
         kwargs["subject"] = "Your payment is successfull"
-        kwargs["template_name"] = "payment-success.html"
+        kwargs["template_name"] = "email/payment-success.html"
 
-        thread = Thread(target = EmailService.send_email , kwargs = kwargs)
-        thread.start()
-
-
-
+        send_email_task.delay(**kwargs)
