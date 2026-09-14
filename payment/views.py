@@ -10,7 +10,6 @@ from django.views.decorators.csrf import csrf_exempt
 from django.conf import settings
 import stripe
 from django.http import HttpResponse
-from rest_framework import status
 from .models import Payment
 from django.views.decorators.http import require_GET
 
@@ -39,9 +38,10 @@ def start_payment(request, order_id):
             )
             return redirect("order-detail", order_id)
 
-        transaction_id = f"TXN-{uuid.uuid4().hex[:20]}"
+        if not payment.transaction_id:
+            transaction_id = f"TXN-{uuid.uuid4().hex[:20]}"
 
-        payment.transaction_id = transaction_id
+            payment.transaction_id = transaction_id
 
         session = StripeService.create_checkout_session(
             request,
