@@ -82,7 +82,7 @@
     </div>
 
     <p>
-        Hi <strong>{{ user.get_full_name|default:user.username }}</strong>,
+        Hi <strong>{{ full_name }}</strong>,
     </p>
 
     <p>
@@ -94,17 +94,17 @@
 
         <div class="order-row">
             <span class="label">Order ID-</span>
-            <span class="value">{{ instance.get_order_id }}</span>
+            <span class="value">{{ order_id }}</span>
         </div>
 
         <div class="order-row">
             <span class="label">Order Date-</span>
-            <span class="value">{{ instance.created_at }}</span>
+            <span class="value">{{ created_at }}</span>
         </div>
 
         <div class="order-row">
             <span class="label">Total Amount-</span>
-            <span class="value">৳{{ instance.total_price|add:instance.shipping_charge }}</span>
+            <span class="value">৳{{ total_price }}</span>
         </div>
 
         <div class="order-row">
