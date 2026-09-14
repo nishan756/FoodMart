@@ -49,7 +49,8 @@ INSTALLED_APPS = [
     'product_request',
     'django_summernote',
     'rest_framework',
-    'site_setting'
+    'site_setting',
+    'django_celery_results',
 ]
 
 MIDDLEWARE = [
@@ -155,6 +156,9 @@ STATICFILES_DIRS = [
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 MEDIA_URL = "/media/"
 MEDIA_ROOT = BASE_DIR / 'media'
+
+CELERY_BROKER_URL = "redis://localhost:6379"
+CELERY_BACKEND_RESULT = "django-db"
 
 
 
